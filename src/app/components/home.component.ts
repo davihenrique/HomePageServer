@@ -27,6 +27,7 @@ import { CardEditorComponent, EditorResult } from './card-editor.component';
 import { WidgetsComponent } from './widgets.component';
 import { StatsService } from '../services/stats.service';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
+import { ScriptsDialogComponent } from './scripts-dialog.component';
 
 @Component({
   selector: 'app-home',
@@ -39,6 +40,7 @@ import { ConfirmDialogComponent } from './confirm-dialog.component';
     CdkDragPlaceholder,
     CardEditorComponent,
     ConfirmDialogComponent,
+    ScriptsDialogComponent,
     WidgetsComponent,
   ],
   templateUrl: './home.component.html',

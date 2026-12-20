@@ -5,8 +5,11 @@
       <h1>{{ view()?.title || 'HomePage' }}</h1>
     </div>
 
-    <div class="toolbar" role="toolbar" aria-label="Edição da página">
+    <div class="toolbar" role="toolbar" aria-label="Ações da página">
       @if (!editing()) {
+        <button type="button" class="btn ghost" (click)="scriptsDialog.open()">
+          <span aria-hidden="true">▶</span> Rodar Script
+        </button>
         @if (view()) {
           <button type="button" class="btn ghost" (click)="startEditing()">
             <span aria-hidden="true">✎</span> Editar
@@ -237,4 +240,5 @@
     (removed)="removeEditedItem()"
   />
   <app-confirm-dialog />
+  <app-scripts-dialog #scriptsDialog />
 </main>

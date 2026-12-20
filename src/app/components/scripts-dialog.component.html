@@ -1,0 +1,68 @@
+<dialog #dialog class="dialog scripts" aria-labelledby="scripts-title">
+  <h2 id="scripts-title">Rodar script</h2>
+
+  @if (listError()) {
+    <p class="scripts-msg error" role="alert">{{ listError() }}</p>
+  } @else if (list() === null) {
+    <p class="scripts-msg">Carregando…</p>
+  } @else if (!list()!.length) {
+    <p class="scripts-msg">Nenhum script em /opt/homepage/scripts.</p>
+  } @else {
+    <div class="script-list" role="radiogroup" aria-label="Scripts">
+      @for (script of list(); track script.name) {
+        <label class="script-item" [class.active]="selected() === script.name" [class.locked]="running()">
+          <input
+            type="radio"
+            name="script"
+            [value]="script.name"
+            [checked]="selected() === script.name"
+            [disabled]="running()"
+            (change)="select(script.name)"
+          />
+          <span class="script-text">
+            <span class="script-name">{{ script.name }}</span>
+            @if (script.description) {
+              <span class="script-desc">{{ script.description }}</span>
+            }
+          </span>
+        </label>
+      }
+    </div>
+
+    <form class="run-row" (submit)="$event.preventDefault(); run()">
+      <div class="field">
+        <label for="script-args">Argumentos <span class="optional">(opcional)</span></label>
+        <input
+          id="script-args"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="ex.: -y"
+          [value]="args()"
+          (input)="args.set(value($event))"
+          [disabled]="running()"
+        />
+      </div>
+      <button type="submit" class="btn primary" [disabled]="!selected() || running()">
+        {{ running() ? 'Rodando…' : '▶ Executar' }}
+      </button>
+    </form>
+  }
+
+  @if (state() !== 'idle') {
+    <div class="run-head">
+      <span class="run-name">{{ ranName() }}</span>
+      <span [class]="'run-status ' + state()" role="status">
+        {{ running() ? 'Rodando…' : result() }}
+      </span>
+    </div>
+    <pre #outputBox class="run-output" tabindex="0" aria-label="Saída do script">{{ output() || (running() ? '' : '(sem saída)') }}</pre>
+  }
+
+  <div class="dialog-actions">
+    @if (running()) {
+      <span class="hint">Fechar não interrompe o script.</span>
+    }
+    <button type="button" class="btn" (click)="close()">Fechar</button>
+  </div>
+</dialog>

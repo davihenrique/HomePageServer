@@ -94,6 +94,23 @@ O botao **Editar**, no topo, liga o modo edicao:
 `services.json` padrao. **Restaurar padrao** apaga o arquivo. Se o padrao mudar depois do
 seu ultimo Salvar, a pagina avisa. O aviso some no proximo Salvar ou ao restaurar.
 
+## Rodar Script
+
+O botao **Rodar Script**, no topo (ao lado de Editar), abre um modal com os scripts de
+`/opt/homepage/scripts` no servidor. Os scripts sao versionados no repo
+**ServicesContainers**, pasta `homepage/scripts/`: basta criar o `.sh` la e fazer push.
+A descricao mostrada e o primeiro paragrafo de comentarios do script, logo apos o `#!`.
+
+Escolha o script, preencha os argumentos se precisar (ex.: `-y`) e clique em
+**Executar**: a saida aparece ao vivo, e no fim o codigo de saida. Detalhes:
+
+- Quem roda e o `homepage/scripts-runner.py` do ServicesContainers, pelo nginx em
+  `/api/scripts/` (lista em `GET /api/scripts/`, execucao em `POST /api/scripts/run/<nome>`).
+- O script roda como root (`sudo -n bash`), com a entrada vazia: nao da para responder
+  perguntas, use a opcao do script que pula a confirmacao.
+- Um script por vez. Fechar o modal ou a pagina nao interrompe o script.
+- No `ng serve` o modal nao carrega a lista: o runner so existe no servidor.
+
 ## Widgets do topo
 
 Fora do modo edicao, o topo da pagina mostra dois widgets:
