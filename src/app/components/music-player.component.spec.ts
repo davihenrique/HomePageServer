@@ -41,6 +41,31 @@ describe('MusicPlayerComponent', () => {
     expect(el.querySelector('.player')).toBeNull();
   });
 
+  it('fecha no X e reabre pelo botao Musica sem trocar o <audio> (a musica nao para)', async () => {
+    localStorage.removeItem('homepage.music.collapsed');
+    const el = await render(true);
+    const audio = el.querySelector('audio');
+    const player = el.querySelector('.player') as HTMLElement;
+    const fab = el.querySelector('.fab') as HTMLButtonElement;
+    expect(player.classList).not.toContain('closed');
+    expect(fab.classList).not.toContain('shown');
+
+    (el.querySelector('.player .close') as HTMLButtonElement).click();
+    TestBed.tick();
+    expect(player.classList).toContain('closed');
+    expect(fab.classList).toContain('shown');
+    expect(fab.getAttribute('aria-expanded')).toBe('false');
+    expect(el.querySelector('audio')).toBe(audio);
+    expect(localStorage.getItem('homepage.music.collapsed')).toBe('1');
+
+    fab.click();
+    TestBed.tick();
+    expect(player.classList).not.toContain('closed');
+    expect(fab.classList).not.toContain('shown');
+    expect(el.querySelector('audio')).toBe(audio);
+    localStorage.removeItem('homepage.music.collapsed');
+  });
+
   it('mostra a barra vazia e abre a biblioteca com as playlists', async () => {
     const el = await render(true);
     expect(el.querySelector('.player .title')?.textContent).toContain('Nada tocando');

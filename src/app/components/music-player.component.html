@@ -1,19 +1,31 @@
 @if (available()) {
-  <!-- Reserva o espaco da barra fixa: o fim da pagina nao fica escondido atras dela -->
-  <div class="player-spacer" aria-hidden="true"></div>
+  <!-- Reserva o espaco do player: o fim da pagina nao fica escondido atras dele -->
+  <div class="player-spacer" [class.small]="collapsed()" aria-hidden="true"></div>
 
-  <section class="player" aria-label="Player de música">
-    <audio
-      #audio
-      preload="none"
-      (play)="onPlay()"
-      (pause)="onPause()"
-      (playing)="onPlaying()"
-      (waiting)="onWaiting()"
-      (timeupdate)="onTime()"
-      (ended)="onEnded()"
-      (error)="onError()"
-    ></audio>
+  <!-- O audio fica fora do player: fechar/abrir o player so esconde a barra, a musica segue -->
+  <audio
+    #audio
+    preload="none"
+    (play)="onPlay()"
+    (pause)="onPause()"
+    (playing)="onPlaying()"
+    (waiting)="onWaiting()"
+    (timeupdate)="onTime()"
+    (ended)="onEnded()"
+    (error)="onError()"
+  ></audio>
+
+  <section id="music-player" class="player" [class.closed]="collapsed()" aria-label="Player de música">
+    <button
+      #closeBtn
+      type="button"
+      class="close"
+      (click)="collapse()"
+      aria-label="Fechar o player (a música continua tocando)"
+      title="Fechar (a música continua)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
 
     @if (current(); as song) {
       <!-- Progresso: linha no topo da barra, arrastavel -->
@@ -99,6 +111,27 @@
       </button>
     </div>
   </section>
+
+  <!-- Player fechado: botao flutuante que o abre de novo -->
+  <button
+    #fab
+    type="button"
+    class="fab"
+    [class.shown]="collapsed()"
+    (click)="expand()"
+    aria-controls="music-player"
+    [attr.aria-expanded]="!collapsed()"
+    [title]="current() ? (playing() ? 'Tocando: ' : 'Pausado: ') + current()!.title : 'Abrir o player'"
+  >
+    @if (playing()) {
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    } @else {
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+      </svg>
+    }
+    Música
+  </button>
 
   <dialog #library class="dialog library" aria-labelledby="library-title">
     <div class="lib-head">

@@ -1,23 +1,125 @@
-/* ---- Barra fixa no rodape ---- */
+/* ---- Player: cartao flutuante no rodape, um pouco mais largo que a pagina (960px) ---- */
 .player-spacer {
-  height: 96px;
+  height: 128px;
+}
+.player-spacer.small {
+  height: 80px;
 }
 .player {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
   z-index: 25;
+  box-sizing: border-box;
+  width: min(1040px, calc(100vw - 24px));
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
-  padding: 12px max(20px, calc((100vw - 960px) / 2));
-  padding-bottom: calc(12px + env(safe-area-inset-bottom));
-  background: rgba(15, 23, 36, 0.92);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border-strong);
-  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+  gap: 20px;
+  padding: 16px 60px 16px 20px;
+  background: rgba(15, 23, 36, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+  transform: translateX(-50%);
+  transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s linear 0s;
+}
+/* Fechado: desce para fora da tela e sai do foco; o audio continua (fica fora da barra) */
+.player.closed {
+  transform: translate(-50%, calc(100% + 40px));
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+audio {
+  display: none;
+}
+
+/* Fechar: canto superior direito */
+.close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.close:hover {
+  color: var(--text);
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+/* Botao flutuante "Musica" (player fechado) */
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 25;
+  height: 48px;
+  padding: 0 20px 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--primary);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(0.9);
+  transition: transform 0.2s ease, opacity 0.2s ease, visibility 0s linear 0.2s, background-color 0.12s;
+}
+.fab.shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: transform 0.2s ease 0.1s, opacity 0.2s ease 0.1s, background-color 0.12s;
+}
+.fab:hover {
+  background: var(--primary-hover);
+}
+/* Equalizador: so aparece com musica tocando */
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 18px;
+  height: 16px;
+}
+.eq i {
+  flex: 1;
+  height: 100%;
+  background: currentColor;
+  border-radius: 1px;
+  transform-origin: bottom;
+  animation: eq 0.9s ease-in-out infinite;
+}
+.eq i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.eq i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
 }
 svg {
   width: 18px;
@@ -36,10 +138,10 @@ svg .fill {
 /* Progresso: linha fina no topo da barra, engrossa ao passar o mouse */
 .progress {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 18px;
+  right: 18px;
   top: -7px;
-  width: 100%;
+  width: calc(100% - 36px);
   height: 14px;
   margin: 0;
   background: transparent;
@@ -92,8 +194,8 @@ svg .fill {
 }
 .cover {
   flex: 0 0 auto;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   border-radius: 6px;
   object-fit: cover;
   background: var(--surface-2);
@@ -142,8 +244,8 @@ svg .fill {
   gap: 6px;
 }
 .ctrl {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -160,8 +262,8 @@ svg .fill {
   cursor: not-allowed;
 }
 .ctrl.play {
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   background: var(--text);
   color: var(--bg);
 }
@@ -208,13 +310,23 @@ svg .fill {
 /* Telas pequenas: capa + texto, tocar/proxima e biblioteca */
 @media (max-width: 720px) {
   .player {
+    width: calc(100vw - 16px);
+    bottom: calc(8px + env(safe-area-inset-bottom));
     grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 8px;
-    padding: 10px 12px;
-    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 10px 48px 10px 10px;
+    border-radius: 14px;
   }
   .player-spacer {
-    height: 84px;
+    height: 100px;
+  }
+  .close {
+    top: 4px;
+    right: 4px;
+  }
+  .fab {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
   }
   .hide-sm {
     display: none;
@@ -229,174 +341,4 @@ svg .fill {
     padding: 0;
     justify-content: center;
   }
-}
-
-/* ---- Biblioteca (dialogo) ---- */
-.library {
-  width: min(760px, calc(100vw - 24px));
-  height: min(680px, calc(100vh - 48px));
-  padding: 0;
-  overflow: hidden;
-}
-.library[open] {
-  display: flex;
-  flex-direction: column;
-}
-.lib-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 20px 12px;
-}
-.lib-head h2 {
-  margin: 0;
-}
-.search {
-  margin: 0 20px 12px;
-  width: calc(100% - 40px);
-  box-sizing: border-box;
-  font: inherit;
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  padding: 10px 12px;
-}
-.search:focus {
-  border-color: var(--accent);
-}
-.lib-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 0 20px 20px;
-}
-.lib-msg {
-  color: var(--text-muted);
-  margin: 12px 0;
-}
-.lib-msg.error {
-  margin: 0 20px 8px;
-  color: var(--danger-text);
-}
-
-.tabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 14px;
-}
-.tab {
-  font: inherit;
-  font-weight: 500;
-  color: var(--text-muted);
-  background: none;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  padding: 8px 14px;
-  margin-bottom: -1px;
-  cursor: pointer;
-}
-.tab[aria-selected='true'] {
-  color: var(--text);
-  border-bottom-color: var(--accent);
-}
-.group {
-  margin: 16px 0 10px;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-}
-
-/* Grade de capas */
-.tiles {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 14px;
-}
-.tile {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-.tile:hover {
-  background: var(--surface-2);
-  border-color: var(--border);
-}
-.tile-cover {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  margin-bottom: 4px;
-}
-.more {
-  display: flex;
-  margin: 16px auto 0;
-}
-
-/* Lista de faixas */
-.detail-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.detail-head .title {
-  font-size: 1.1rem;
-}
-.detail-actions {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.tracks {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 6px 10px;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.row:hover {
-  background: var(--surface-2);
-}
-.row .meta {
-  flex: 1;
-}
-.now-row .title {
-  color: var(--accent);
-}
-.num,
-.dur {
-  color: var(--text-muted);
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
-}
-.num {
-  width: 24px;
-  text-align: right;
 }

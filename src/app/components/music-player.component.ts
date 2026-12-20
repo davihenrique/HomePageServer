@@ -21,6 +21,7 @@ interface Detail {
 }
 
 const VOLUME_KEY = 'homepage.music.volume';
+const COLLAPSED_KEY = 'homepage.music.collapsed';
 const SEARCH_DELAY_MS = 300;
 
 // Player de musica do Navidrome: barra fixa no rodape e uma biblioteca (dialogo) com
@@ -30,15 +31,20 @@ const SEARCH_DELAY_MS = 300;
   standalone: true,
   imports: [NgTemplateOutlet],
   templateUrl: './music-player.component.html',
-  styleUrls: ['./music-player.component.css'],
+  // Dois arquivos: a barra e a biblioteca (cada um dentro do limite de CSS por arquivo)
+  styleUrls: ['./music-player.component.css', './music-library.component.css'],
 })
 export class MusicPlayerComponent implements OnDestroy {
   private readonly music = inject(MusicService);
   private readonly audioRef = viewChild<ElementRef<HTMLAudioElement>>('audio');
   private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('library');
   private readonly searchRef = viewChild<ElementRef<HTMLInputElement>>('search');
+  private readonly closeRef = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
+  private readonly fabRef = viewChild<ElementRef<HTMLButtonElement>>('fab');
 
   protected readonly available = signal(false);
+  // Player fechado (so o botao flutuante): lembrado entre visitas
+  protected readonly collapsed = signal(localStorage.getItem(COLLAPSED_KEY) === '1');
 
   // Fila e reproducao
   protected readonly queue = signal<Song[]>([]);
@@ -80,6 +86,24 @@ export class MusicPlayerComponent implements OnDestroy {
 
   protected cover(coverArt: string | undefined, size = 96): string | null {
     return this.music.coverUrl(coverArt, size);
+  }
+
+  // ---- Abrir e fechar o player (a musica nao para: o <audio> fica fora da barra) -------
+
+  protected collapse(): void {
+    this.setCollapsed(true);
+    // O foco vai para o botao que reabre: quem usa teclado nao se perde
+    setTimeout(() => this.fabRef()?.nativeElement.focus());
+  }
+
+  protected expand(): void {
+    this.setCollapsed(false);
+    setTimeout(() => this.closeRef()?.nativeElement.focus());
+  }
+
+  private setCollapsed(value: boolean): void {
+    this.collapsed.set(value);
+    localStorage.setItem(COLLAPSED_KEY, value ? '1' : '0');
   }
 
   // ---- Biblioteca ----------------------------------------------------------------------
