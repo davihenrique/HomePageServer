@@ -47,7 +47,7 @@
             </button>
           </div>
           <a
-            class="btn ghost"
+            class="btn ghost a-tailscale"
             [href]="tailscaleUrl"
             target="_blank"
             rel="noopener noreferrer"
@@ -60,7 +60,7 @@
             Tailscale
           </a>
           <a
-            class="btn ghost"
+            class="btn ghost a-kuma"
             [href]="kumaUrl"
             target="_blank"
             rel="noopener noreferrer"
@@ -73,7 +73,7 @@
             Uptime Kuma
           </a>
           <a
-            class="btn ghost"
+            class="btn ghost a-cockpit"
             [href]="cockpitUrl"
             target="_blank"
             rel="noopener noreferrer"
@@ -87,7 +87,7 @@
             </svg>
             Cockpit
           </a>
-          <button type="button" class="btn ghost" (click)="closeMenu(false); scriptsDialog.open()">
+          <button type="button" class="btn ghost a-scripts" (click)="closeMenu(false); scriptsDialog.open()">
             <!-- Terminal: rodar script -->
             <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m4 17 6-6-6-6M12 19h8" />
@@ -95,7 +95,7 @@
             Rodar Script
           </button>
           @if (view()) {
-            <button type="button" class="btn ghost" (click)="closeMenu(false); startEditing()">
+            <button type="button" class="btn ghost a-editar" (click)="closeMenu(false); startEditing()">
               <!-- Lapis: editar -->
               <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />

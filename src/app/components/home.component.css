@@ -18,19 +18,29 @@
   height: 48px;
 }
 .toolbar {
+  /* Mesmo quando quebra para a linha de baixo, a barra fica a direita */
+  margin-left: auto;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
 }
-/* Botoes do topo: em linha nas telas largas, numa aba a direita nas pequenas.
-   Grade de colunas iguais: todos ficam com a largura do maior. */
+/* Botoes do topo, telas largas: grade 3x2 alinhada a direita, colunas iguais (todos com a
+   largura do maior). Direita: acoes da pagina; meio: ferramentas; Tailscale embaixo.
+   Nas telas pequenas viram uma aba lateral, na ordem do HTML. */
 .actions {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-areas:
+    '. cockpit scripts'
+    'tailscale kuma editar';
   gap: 8px;
 }
+.a-tailscale { grid-area: tailscale; }
+.a-kuma { grid-area: kuma; }
+.a-cockpit { grid-area: cockpit; }
+.a-scripts { grid-area: scripts; }
+.a-editar { grid-area: editar; }
 /* <a> e <button> com a mesma caixa: mesma altura, mesmo alinhamento do icone e do texto */
 .actions .btn {
   box-sizing: border-box;
