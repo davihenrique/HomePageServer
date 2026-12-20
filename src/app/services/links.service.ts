@@ -5,7 +5,9 @@ import { LinksData } from '../interfaces/link.interfaces';
 
 @Injectable({ providedIn: 'root' })
 export class LinksService {
-  private readonly linksUrl = '/data/links.json';
+  // services.json vem do repo ServicesContainers (/opt/services.json no servidor);
+  // em desenvolvimento, de public/data/services.json.
+  private readonly linksUrl = '/data/services.json';
 
   constructor(private http: HttpClient) {}
 

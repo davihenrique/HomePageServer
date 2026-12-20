@@ -59,7 +59,7 @@ export class HomeComponent {
   }
 
   // Aceita tanto o nome de um arquivo em /data/icons quanto uma URL completa,
-  // para nao travar o links.json nos icones que vieram no repositorio.
+  // para nao travar o services.json nos icones que vieram no repositorio.
   private iconUrl(icon?: string): string {
     if (!icon) return '';
     return icon.startsWith('http') ? icon : `${ICON_BASE}/${icon}.svg`;
@@ -90,7 +90,7 @@ export class HomeComponent {
     return `${(monitor.uptime24 * 100).toFixed(1)}%`;
   }
 
-  // Um nome errado no links.json nao deve deixar um icone quebrado no card.
+  // Um nome errado no services.json nao deve deixar um icone quebrado no card.
   public hideBrokenIcon(event: Event): void {
     (event.target as HTMLImageElement).style.display = 'none';
   }
