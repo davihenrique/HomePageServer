@@ -23,15 +23,26 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-/* Botoes do topo: em linha nas telas largas, numa aba a direita nas pequenas */
+/* Botoes do topo: em linha nas telas largas, numa aba a direita nas pequenas.
+   Grade de colunas iguais: todos ficam com a largura do maior. */
 .actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 8px;
 }
-a.btn {
+/* <a> e <button> com a mesma caixa: mesma altura, mesmo alinhamento do icone e do texto */
+.actions .btn {
+  box-sizing: border-box;
+  height: 36px;
+  justify-content: center;
+  gap: 8px;
+  line-height: 1;
+  white-space: nowrap;
   text-decoration: none;
+}
+.btn-icon {
+  flex: 0 0 auto;
 }
 .btn-icon,
 .menu-toggle svg {
@@ -68,6 +79,8 @@ a.btn {
     background: rgba(2, 6, 23, 0.6);
   }
   .actions {
+    display: flex;
+    gap: 6px;
     position: fixed;
     top: 0;
     right: 0;
@@ -76,7 +89,6 @@ a.btn {
     width: min(280px, 82vw);
     box-sizing: border-box;
     flex-direction: column;
-    flex-wrap: nowrap;
     align-items: stretch;
     padding: 16px;
     background: var(--surface);
@@ -106,9 +118,12 @@ a.btn {
     letter-spacing: 0.06em;
     font-size: 0.8rem;
   }
+  /* Na aba: largura toda, alvo de toque de 44px, icone e texto alinhados a esquerda */
   .actions .btn {
+    height: 44px;
     justify-content: flex-start;
-    min-height: 44px;
+    padding: 0 14px;
+    gap: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -82,8 +82,8 @@ describe('HomeComponent', () => {
     expect(botoes.map((b) => text(b))).toEqual([
       'Uptime Kuma',
       'Cockpit',
-      '▶ Rodar Script',
-      '✎ Editar',
+      'Rodar Script',
+      'Editar',
     ]);
     expect(botoes[0].getAttribute('href')).toBe(`https://${host}:20910`);
     expect(botoes[1].getAttribute('href')).toBe(`https://${host}:20930`);
@@ -114,7 +114,7 @@ describe('HomeComponent', () => {
     const button = (label: string) =>
       Array.from(el.querySelectorAll('button')).find((b) => text(b) === label) as HTMLButtonElement;
 
-    button('✎ Editar').click();
+    button('Editar').click();
     await fixture.whenStable();
     http.match((r) => r.url.startsWith('/data/icons/')).forEach((r) => r.flush([]));
     http.match((r) => r.url.startsWith('/api/uptime/home')).forEach((r) => r.flush({ publicGroupList: [] }));
@@ -153,7 +153,7 @@ describe('HomeComponent', () => {
     const el = fixture.nativeElement as HTMLElement;
     const button = (label: string) =>
       Array.from(el.querySelectorAll('button')).find((b) => text(b) === label) as HTMLButtonElement;
-    button('✎ Editar').click();
+    button('Editar').click();
     await fixture.whenStable();
     http.match(() => true).forEach((r) => r.flush([]));
     (el.querySelector('[aria-label="Mover Alfa para frente"]') as HTMLButtonElement).click();
