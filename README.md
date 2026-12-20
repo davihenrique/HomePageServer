@@ -26,48 +26,21 @@ Esse projeto é uma página inicial com o objetivo de anexar links, sendo o pont
    ng serve
    ```
 
-# Como usar em um HomeLab
-Execute a aplicação em um container Docker, utilizando a porta 80 para acesso, utilize Volume para o arquivo `services.json` para fácil gerenciamento dos links.
-# Deploy automatico (Gitea Actions)
+# Deploy (Gitea Actions)
 
-Todo push em `main` dispara [.gitea/workflows/deploy.yml](.gitea/workflows/deploy.yml):
-o runner compila o Angular, envia `dist/HomePage/browser/` por `rsync` para o
-servidor e sobe um nginx rootless via quadlet, escutando so em `127.0.0.1:20010`.
+Este repo guarda só o código da aplicação. O container, o `nginx.conf`, a lista de
+servicos (`services.json`) e os icones moram no repo **ServicesContainers**, pasta
+`homepage/`, que no servidor fica em `/opt/homepage/`.
 
-A pagina e acessada por `https://srv01.tail5569e.ts.net`: o `tailscale serve` atende
-a porta 443 no tailnet, com o certificado do proprio Tailscale, e repassa para o
-nginx. Pela LAN, sem Tailscale, ela nao responde.
+Todo push em `main` dispara [.gitea/workflows/deploy.yml](.gitea/workflows/deploy.yml),
+que roda `/opt/homepage/update.sh` no servidor. O script clona ou atualiza este repo
+em `/opt/homepage/src`, constrói a imagem (build do Angular + nginx) e só troca o
+container se o build passar: um build quebrado deixa a versão anterior no ar. O deploy
+do ServicesContainers roda o mesmo script, então os dois repos sempre publicam a
+versão atual de `main` dos dois lados.
 
-O servidor web faz parte do repositorio, em `deploy/`:
-
-No servidor tudo fica sob `/opt/homepage/`, ao lado dos servicos do repo
-ServicesContainers:
-
-```
-/opt/
-|-- services.json    <- lista de servicos, versionada no repo ServicesContainers
-`-- homepage/
-    |-- site/        <- o build do Angular (substituido a cada deploy)
-    |-- data/
-    |   `-- icons/   <- pode vir do repositorio ou ser preenchido no servidor
-    `-- nginx.conf
-```
-
-Os icones ficam em `data/` e nao no site porque o container monta `data/` por
-cima de `/usr/share/nginx/html/data`: o que chega apenas pelo build fica
-invisivel debaixo desse mount.
-
-A unica peca deste repo fora dessa pasta e o quadlet, porque o caminho e imposto
-pelo systemd:
-
-| Arquivo | Vai para o servidor em |
-| --- | --- |
-| `deploy/homepage.container` | `~/.config/containers/systemd/` |
-| `deploy/nginx.conf` | `/opt/homepage/nginx.conf` |
-
-O `/opt/services.json` precisa existir antes do primeiro deploy (o deploy do
-ServicesContainers o cria): sem ele o container nao sobe, e o workflow para com
-uma mensagem antes de mexer em algo.
+A pagina e acessada por `https://srv01.tail5569e.ts.net` (`tailscale serve` na porta
+443, apontando para o nginx em `127.0.0.1:20010`).
 
 ## Estrutura do services.json
 
@@ -111,8 +84,8 @@ colorido e uptime de 24h — bastando informar o id do monitor:
 ```
 
 Os dados vem da status page de slug `home`, pelo endpoint
-`/api/uptime/heartbeat/home`, que o nginx encaminha para o Kuma por HTTPS no
-tailnet, porta 20910 (veja `deploy/nginx.conf`). O proxy existe porque uma chamada direta a outra
+`/api/uptime/heartbeat/home`, que o nginx encaminha para o Kuma em
+`127.0.0.1:20910` (veja `homepage/nginx.conf` no ServicesContainers). O proxy existe porque uma chamada direta a outra
 porta seria cross-origin e o navegador a bloquearia.
 
 A pagina recarrega o estado a cada 30 segundos e tambem no momento em que a aba
@@ -127,68 +100,35 @@ depois que o proprio Kuma a registrar.
 Para descobrir o id de um monitor, abra a status page e leia a resposta de
 `https://srv01.tail5569e.ts.net:20910/api/status-page/home`.
 
-## Gerenciar os links sem rebuild
+## Gerenciar os links e os icones
 
-A lista de servicos e o `services.json` do repo ServicesContainers: edite la e
-de push. O deploy daquele repo grava `/opt/services.json`, que o container monta
-por fora do site, e a mudanca vale no proximo carregamento da pagina, sem
-restart e sem deploy deste repo.
+A lista de servicos e os icones ficam no ServicesContainers, em
+`homepage/services.json` e `homepage/imgs/`. Edite la e de push: o container monta a
+pasta e a mudanca vale no proximo carregamento da pagina, sem rebuild do Angular.
 
-O arquivo em `public/data/services.json` serve so ao desenvolvimento local
-(`ng serve`).
+O campo `icon` de cada link e o nome de um arquivo em `homepage/imgs/`, sem a
+extensao. Os SVGs vieram de [dashboard-icons](https://github.com/homarr-labs/dashboard-icons)
+e ficam versionados para que a pagina nao dependa de um CDN externo.
 
-## Icones
-
-Cada link aponta um icone pelo campo `icon`:
-
-```json
-{ "id": "5", "title": "Navidrome", "port": "4533", "icon": "navidrome" }
-```
-
-O valor e o nome de um arquivo em `public/data/icons/`, sem a extensao — os
-SVGs vieram de [dashboard-icons](https://github.com/homarr-labs/dashboard-icons)
-e estao versionados aqui para que a pagina nao dependa de um CDN externo.
-
-Para um servico novo, ha dois caminhos:
-
-- versionar o SVG em `public/data/icons/` e dar push;
-- ou copiar o arquivo direto para `/opt/homepage/data/icons/` no servidor.
-
-O deploy nao apaga o que esta no servidor e nem exige que a pasta do repositorio
-exista — ela pode subir vazia e ser preenchida depois. Arquivos de mesmo nome sao
-sobrescritos pelo que vem do repositorio.
+O `public/data/` deste repo (exemplo de `services.json` e alguns icones) serve so
+ao desenvolvimento local (`ng serve`); em producao o nginx serve os do
+ServicesContainers no lugar deles.
 
 Um valor comecando com `http` e usado como URL literal, caso voce prefira apontar
 para fora. Nome inexistente nao quebra o layout: o card aparece so com o texto.
 
-## Pre-requisitos no servidor (uma vez)
+## Pre-requisitos (uma vez)
 
-Servicos `--user` precisam sobreviver ao logout:
-
-```bash
-sudo loginctl enable-linger davi
-```
-
-O HTTPS na porta 443 do tailnet, apontando para o nginx, e a porta liberada no
-firewalld (a `tailscale0` cai na zona padrao):
-
-```bash
-sudo tailscale serve --bg --yes --https=443 http://127.0.0.1:20010
-sudo firewall-cmd --permanent --add-service=https && sudo firewall-cmd --reload
-```
-
-## Secrets do repositorio
-
-- `DEPLOY_SSH_KEY_B64` — chave privada de deploy, em base64 (ou o PEM cru).
-  A chave publica correspondente precisa estar em `~/.ssh/authorized_keys` do
-  usuario `davi` no servidor.
+- O repo e privado: a chave publica `~/.ssh/homepage_clone.pub` do `davi` no
+  servidor precisa estar cadastrada como **Deploy Key** (somente leitura) deste repo,
+  em Configuracoes -> Chaves de deploy. E com ela que o `update.sh` clona.
+- Secret `DEPLOY_SSH_KEY_B64` (ou `DEPLOY_SSH_KEY`): chave privada que o workflow usa
+  para entrar no servidor como `davi`, em base64 ou o PEM cru. A publica correspondente
+  fica em `~/.ssh/authorized_keys`.
 
 ## Diagnostico
 
 ```bash
-systemctl --user status homepage.service
-```
-
-```bash
-podman logs homepage
+sudo podman logs homepage
+sh /opt/homepage/update.sh   # roda o deploy a mao
 ```
