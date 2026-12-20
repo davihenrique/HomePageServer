@@ -36,6 +36,7 @@ import { WidgetsComponent } from './widgets.component';
 import { StatsService } from '../services/stats.service';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 import { ScriptsDialogComponent } from './scripts-dialog.component';
+import { MusicPlayerComponent } from './music-player.component';
 
 @Component({
   selector: 'app-home',
@@ -49,6 +50,7 @@ import { ScriptsDialogComponent } from './scripts-dialog.component';
     CardEditorComponent,
     ConfirmDialogComponent,
     ScriptsDialogComponent,
+    MusicPlayerComponent,
     WidgetsComponent,
   ],
   templateUrl: './home.component.html',

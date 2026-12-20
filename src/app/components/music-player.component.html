@@ -1,0 +1,276 @@
+@if (available()) {
+  <!-- Reserva o espaco da barra fixa: o fim da pagina nao fica escondido atras dela -->
+  <div class="player-spacer" aria-hidden="true"></div>
+
+  <section class="player" aria-label="Player de música">
+    <audio
+      #audio
+      preload="none"
+      (play)="onPlay()"
+      (pause)="onPause()"
+      (playing)="onPlaying()"
+      (waiting)="onWaiting()"
+      (timeupdate)="onTime()"
+      (ended)="onEnded()"
+      (error)="onError()"
+    ></audio>
+
+    @if (current(); as song) {
+      <!-- Progresso: linha no topo da barra, arrastavel -->
+      <input
+        class="progress"
+        type="range"
+        min="0"
+        [max]="duration() || 0"
+        step="1"
+        [value]="time()"
+        (input)="seek($event)"
+        aria-label="Posição na faixa"
+        [attr.aria-valuetext]="formatTime(time()) + ' de ' + formatTime(duration())"
+        [style.--pos.%]="duration() ? (time() / duration()) * 100 : 0"
+      />
+    }
+
+    <div class="now">
+      @if (current(); as song) {
+        @if (cover(song.coverArt); as src) {
+          <img class="cover" [src]="src" alt="" />
+        } @else {
+          <span class="cover cover-empty" aria-hidden="true">♪</span>
+        }
+        <div class="meta">
+          <span class="title" [title]="song.title">{{ song.title }}</span>
+          <span class="artist" [title]="song.artist">
+            @if (playError()) {
+              <span class="error">{{ playError() }}</span>
+            } @else {
+              {{ song.artist }}
+            }
+          </span>
+        </div>
+      } @else {
+        <span class="cover cover-empty" aria-hidden="true">♪</span>
+        <div class="meta">
+          <span class="title">Nada tocando</span>
+          <span class="artist">Escolha uma playlist ou um álbum</span>
+        </div>
+      }
+    </div>
+
+    <div class="controls">
+      <button type="button" class="ctrl hide-sm" (click)="prev()" [disabled]="!current()" aria-label="Anterior" title="Anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 20 9 12l10-8zM5 19V5" /></svg>
+      </button>
+      <button
+        type="button"
+        class="ctrl play"
+        (click)="current() ? toggle() : openLibrary()"
+        [attr.aria-label]="playing() ? 'Pausar' : 'Tocar'"
+        [title]="playing() ? 'Pausar' : 'Tocar'"
+        [class.busy]="loading()"
+      >
+        @if (playing()) {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h3v16H7zM14 4h3v16h-3z" class="fill" /></svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" class="fill" /></svg>
+        }
+      </button>
+      <button type="button" class="ctrl" (click)="next()" [disabled]="!hasNext()" aria-label="Próxima" title="Próxima">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 10 8-10 8zM19 5v14" /></svg>
+      </button>
+      @if (current()) {
+        <span class="clock hide-sm" aria-hidden="true">{{ formatTime(time()) }} / {{ formatTime(duration()) }}</span>
+      }
+    </div>
+
+    <div class="extra">
+      <label class="volume hide-sm" title="Volume">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+        </svg>
+        <span class="sr-only">Volume</span>
+        <input type="range" min="0" max="1" step="0.05" [value]="volume()" (input)="setVolume($event)" />
+      </label>
+      <button type="button" class="btn ghost lib-btn" (click)="openLibrary()" aria-haspopup="dialog" title="Biblioteca">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 15V6M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM12 12H3M16 6H3M12 18H3" />
+        </svg>
+        <span class="hide-sm">Biblioteca</span>
+      </button>
+    </div>
+  </section>
+
+  <dialog #library class="dialog library" aria-labelledby="library-title">
+    <div class="lib-head">
+      <h2 id="library-title">Biblioteca</h2>
+      <button type="button" class="icon-btn" (click)="closeLibrary()" aria-label="Fechar biblioteca" title="Fechar">
+        <span aria-hidden="true">✕</span>
+      </button>
+    </div>
+
+    <label class="sr-only" for="music-search">Buscar álbuns, músicas e playlists</label>
+    <input
+      #search
+      id="music-search"
+      type="search"
+      class="search"
+      autocomplete="off"
+      placeholder="Buscar álbuns, músicas e playlists…"
+      [value]="query()"
+      (input)="onSearch($event)"
+    />
+
+    @if (libError()) {
+      <p class="lib-msg error" role="alert">{{ libError() }}</p>
+    }
+
+    <div class="lib-body">
+      @if (detail(); as d) {
+        <!-- Faixas de uma playlist ou album -->
+        <div class="detail-head">
+          <button type="button" class="icon-btn" (click)="back()" aria-label="Voltar" title="Voltar">
+            <span aria-hidden="true">←</span>
+          </button>
+          @if (cover(d.coverArt, 160); as src) {
+            <img class="cover big" [src]="src" alt="" />
+          }
+          <div class="meta">
+            <span class="title">{{ d.title }}</span>
+            <span class="artist">{{ d.subtitle }}</span>
+          </div>
+        </div>
+        @if (d.songs === null) {
+          <p class="lib-msg">Carregando…</p>
+        } @else if (!d.songs.length) {
+          <p class="lib-msg">Nenhuma faixa.</p>
+        } @else {
+          <div class="detail-actions">
+            <button type="button" class="btn primary" (click)="playList(d.songs)">▶ Tocar</button>
+            <button type="button" class="btn ghost" (click)="playList(d.songs, 0, true)">Aleatório</button>
+          </div>
+          <ol class="tracks">
+            @for (s of d.songs; track $index) {
+              <li>
+                <button type="button" class="row" (click)="playList(d.songs, $index)" [class.now-row]="current()?.id === s.id">
+                  <span class="num">{{ $index + 1 }}</span>
+                  <span class="meta">
+                    <span class="title">{{ s.title }}</span>
+                    @if (d.kind === 'playlist') {
+                      <span class="artist">{{ s.artist }}</span>
+                    }
+                  </span>
+                  <span class="dur">{{ formatTime(s.duration) }}</span>
+                </button>
+              </li>
+            }
+          </ol>
+        }
+      } @else if (query().trim()) {
+        <!-- Resultado da busca -->
+        @if (searching() && !results()) {
+          <p class="lib-msg">Buscando…</p>
+        }
+        @if (filteredPlaylists().length) {
+          <h3 class="group">Playlists</h3>
+          <ul class="tiles">
+            @for (p of filteredPlaylists(); track p.id) {
+              <li><ng-container *ngTemplateOutlet="playlistTile; context: { $implicit: p }" /></li>
+            }
+          </ul>
+        }
+        @if (results(); as r) {
+          @if (r.albums.length) {
+            <h3 class="group">Álbuns</h3>
+            <ul class="tiles">
+              @for (a of r.albums; track a.id) {
+                <li><ng-container *ngTemplateOutlet="albumTile; context: { $implicit: a }" /></li>
+              }
+            </ul>
+          }
+          @if (r.songs.length) {
+            <h3 class="group">Músicas</h3>
+            <ol class="tracks">
+              @for (s of r.songs; track s.id) {
+                <li>
+                  <button type="button" class="row" (click)="playList(r.songs, $index)">
+                    @if (cover(s.coverArt, 64); as src) {
+                      <img class="cover small" [src]="src" alt="" loading="lazy" />
+                    }
+                    <span class="meta">
+                      <span class="title">{{ s.title }}</span>
+                      <span class="artist">{{ s.artist }} · {{ s.album }}</span>
+                    </span>
+                    <span class="dur">{{ formatTime(s.duration) }}</span>
+                  </button>
+                </li>
+              }
+            </ol>
+          }
+          @if (!r.albums.length && !r.songs.length && !filteredPlaylists().length) {
+            <p class="lib-msg">Nada encontrado para “{{ query().trim() }}”.</p>
+          }
+        }
+      } @else {
+        <!-- Navegar: playlists ou albuns -->
+        <div class="tabs" role="tablist" aria-label="Biblioteca">
+          <button type="button" role="tab" class="tab" [attr.aria-selected]="tab() === 'playlists'" (click)="selectTab('playlists')">
+            Playlists
+          </button>
+          <button type="button" role="tab" class="tab" [attr.aria-selected]="tab() === 'albums'" (click)="selectTab('albums')">
+            Álbuns
+          </button>
+        </div>
+        @if (tab() === 'playlists') {
+          @if (playlists() === null) {
+            <p class="lib-msg">Carregando…</p>
+          } @else if (!playlists()!.length) {
+            <p class="lib-msg">Nenhuma playlist.</p>
+          } @else {
+            <ul class="tiles">
+              @for (p of playlists(); track p.id) {
+                <li><ng-container *ngTemplateOutlet="playlistTile; context: { $implicit: p }" /></li>
+              }
+            </ul>
+          }
+        } @else {
+          @if (albums() === null) {
+            <p class="lib-msg">Carregando…</p>
+          } @else {
+            <ul class="tiles">
+              @for (a of albums(); track a.id) {
+                <li><ng-container *ngTemplateOutlet="albumTile; context: { $implicit: a }" /></li>
+              }
+            </ul>
+            @if (moreAlbums()) {
+              <button type="button" class="btn ghost more" (click)="loadAlbums()">Carregar mais</button>
+            }
+          }
+        }
+      }
+    </div>
+  </dialog>
+
+  <ng-template #playlistTile let-p>
+    <button type="button" class="tile" (click)="openPlaylist(p)">
+      @if (cover(p.coverArt, 160); as src) {
+        <img class="cover tile-cover" [src]="src" alt="" loading="lazy" />
+      } @else {
+        <span class="cover tile-cover cover-empty" aria-hidden="true">♪</span>
+      }
+      <span class="title">{{ p.name }}</span>
+      <span class="artist">{{ p.songCount === 1 ? '1 faixa' : p.songCount + ' faixas' }}</span>
+    </button>
+  </ng-template>
+
+  <ng-template #albumTile let-a>
+    <button type="button" class="tile" (click)="openAlbum(a)">
+      @if (cover(a.coverArt, 160); as src) {
+        <img class="cover tile-cover" [src]="src" alt="" loading="lazy" />
+      } @else {
+        <span class="cover tile-cover cover-empty" aria-hidden="true">♪</span>
+      }
+      <span class="title">{{ a.name }}</span>
+      <span class="artist">{{ a.artist }}</span>
+    </button>
+  </ng-template>
+}
