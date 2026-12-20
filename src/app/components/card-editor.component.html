@@ -1,0 +1,144 @@
+<dialog #dialog class="dialog editor" aria-labelledby="editor-title">
+  <form method="dialog" (submit)="$event.preventDefault(); apply()" novalidate>
+    <h2 id="editor-title">{{ isNew() ? 'Novo card' : 'Editar card' }}</h2>
+
+    <div class="field">
+      <label for="ed-title">Título</label>
+      <input
+        id="ed-title"
+        type="text"
+        autocomplete="off"
+        [value]="title()"
+        (input)="title.set(value($event))"
+        [attr.aria-invalid]="submitted() && !!titleError()"
+        aria-describedby="ed-title-error"
+      />
+      @if (submitted() && titleError()) {
+        <p id="ed-title-error" class="field-error">{{ titleError() }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="ed-desc">Descrição <span class="optional">(opcional)</span></label>
+      <input
+        id="ed-desc"
+        type="text"
+        autocomplete="off"
+        [value]="description()"
+        (input)="description.set(value($event))"
+      />
+    </div>
+
+    <fieldset class="field">
+      <legend>Endereço</legend>
+      <div class="segmented" role="radiogroup" aria-label="Tipo de endereço">
+        <label [class.active]="mode() === 'url'">
+          <input type="radio" name="mode" value="url" [checked]="mode() === 'url'" (change)="mode.set('url')" />
+          URL completa
+        </label>
+        <label [class.active]="mode() === 'port'">
+          <input type="radio" name="mode" value="port" [checked]="mode() === 'port'" (change)="mode.set('port')" />
+          Porta neste servidor
+        </label>
+      </div>
+      @if (mode() === 'url') {
+        <label for="ed-url" class="sr-only">URL</label>
+        <input
+          id="ed-url"
+          type="url"
+          inputmode="url"
+          autocomplete="off"
+          placeholder="https://srv01.tail5569e.ts.net:20210"
+          [value]="url()"
+          (input)="url.set(value($event))"
+          [attr.aria-invalid]="submitted() && !!addressError()"
+          aria-describedby="ed-address-error"
+        />
+      } @else {
+        <div class="inline">
+          <label for="ed-port" class="sr-only">Porta</label>
+          <input
+            id="ed-port"
+            class="port"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="9090"
+            [value]="port()"
+            (input)="port.set(value($event))"
+            [attr.aria-invalid]="submitted() && !!addressError()"
+            aria-describedby="ed-address-error"
+          />
+          <label class="check">
+            <input type="checkbox" [checked]="https()" (change)="https.set(!https())" />
+            HTTPS
+          </label>
+        </div>
+        <p class="hint">O endereço usa o mesmo host em que a página foi aberta.</p>
+      }
+      @if (submitted() && addressError()) {
+        <p id="ed-address-error" class="field-error">{{ addressError() }}</p>
+      }
+    </fieldset>
+
+    <fieldset class="field">
+      <legend>Ícone</legend>
+      <div class="icon-grid" role="radiogroup" aria-label="Ícone">
+        <label class="icon-choice" [class.active]="!icon()" title="Sem ícone">
+          <input type="radio" name="icon" [checked]="!icon()" (change)="icon.set('')" />
+          <span class="no-icon" aria-hidden="true">∅</span>
+          <span class="sr-only">Sem ícone</span>
+        </label>
+        @for (name of iconChoices(); track name) {
+          <label class="icon-choice" [class.active]="icon() === name" [title]="name">
+            <input type="radio" name="icon" [checked]="icon() === name" (change)="icon.set(name)" />
+            <img [src]="iconUrl(name)" alt="" aria-hidden="true" loading="lazy" />
+            <span class="sr-only">{{ name }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="ed-monitor">Monitor no Uptime Kuma</label>
+        @if (monitors() !== null) {
+          <select id="ed-monitor" (change)="monitor.set(value($event))">
+            <option value="" [selected]="!monitor()">Nenhum</option>
+            @for (m of monitorChoices(); track m.id) {
+              <option [value]="m.id" [selected]="monitor() === m.id">{{ m.name }}</option>
+            }
+          </select>
+        } @else {
+          <input
+            id="ed-monitor"
+            type="text"
+            inputmode="numeric"
+            placeholder="Id do monitor"
+            [value]="monitor()"
+            (input)="monitor.set(value($event))"
+            aria-describedby="ed-monitor-hint"
+          />
+          <p id="ed-monitor-hint" class="hint">O Uptime Kuma não respondeu: informe o id à mão.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="ed-section">Seção</label>
+        <select id="ed-section" (change)="sectionId.set(value($event))">
+          @for (s of sections(); track s.id) {
+            <option [value]="s.id" [selected]="sectionId() === s.id">{{ s.title || '(sem título)' }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      @if (!isNew()) {
+        <button type="button" class="btn danger-ghost push-left" (click)="remove()">Apagar card</button>
+      }
+      <button type="button" class="btn" (click)="cancel()">Cancelar</button>
+      <button type="submit" class="btn primary">{{ isNew() ? 'Adicionar' : 'Aplicar' }}</button>
+    </div>
+  </form>
+</dialog>

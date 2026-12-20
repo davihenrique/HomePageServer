@@ -1,62 +1,270 @@
-/* Usa a classe e nao o id porque ha mais de uma lista na pagina. */
+/* ---- Topo ---- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 8px 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.logo {
+  height: 48px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mode-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-right: 4px;
+}
+/* No modo edicao a barra gruda no topo, para Salvar estar sempre a mao */
+main.editing .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 0;
+}
+
+/* ---- Avisos ---- */
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.banner.warn {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+}
+.banner.error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: var(--danger-text);
+}
+.banner ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.loading {
+  color: var(--text-muted);
+}
+
+/* ---- Secoes ---- */
+.section + .section {
+  margin-top: 28px;
+}
+.section-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.section.edit {
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  padding: 12px;
+}
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.sections .section + .section {
+  margin-top: 0;
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title-input {
+  flex: 1;
+  font-size: 1.05rem !important;
+  font-weight: 600;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+.section-title-input:hover,
+.section-title-input:focus {
+  border-color: var(--border-strong) !important;
+  background: var(--bg) !important;
+}
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.handle {
+  cursor: grab;
+  font-size: 1.1rem;
+}
+.section-placeholder {
+  min-height: 60px;
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+@media (max-width: 600px) {
+  .section-head {
+    flex-wrap: wrap;
+  }
+  .section-title-input {
+    flex-basis: calc(100% - 48px);
+  }
+  .section-actions {
+    margin-left: auto;
+  }
+}
+
+/* ---- Grade e cards ---- */
 .grid {
   list-style: none;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 14px;
-  margin-top: 14px;
+  margin: 14px 0 0 0;
 }
-.section-title {
-  margin: 28px 0 0 0;
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: #e6eef8;
+.drop-zone {
+  min-height: 72px;
+  border-radius: var(--radius);
 }
 .card {
-  background: linear-gradient(180deg, #0f1724, rgba(12, 17, 28, 0.9));
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  padding: 0;
-  border-radius: 10px;
+  position: relative;
+  background: linear-gradient(180deg, var(--surface), rgba(12, 17, 28, 0.9));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   box-shadow: 0 6px 18px rgba(2, 6, 23, 0.6);
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
   overflow: hidden;
 }
-.card-link {
+main:not(.editing) .card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.75);
+}
+main.editing .card {
+  cursor: grab;
+}
+main.editing .card:hover {
+  border-color: var(--accent);
+}
+.card-body {
   display: flex;
-  flex-direction: row;
   align-items: center;
-  /* flex-start mantem todos os icones na mesma coluna: com center, a margem
-     esquerda vira sobra do texto e varia de card para card. */
-  justify-content: flex-start;
   gap: 12px;
-  /* Sem border-box o padding soma a altura, e o conjunto desce meio padding
-     abaixo do centro do card. */
   box-sizing: border-box;
-  height: 100%;
   width: 100%;
+  height: 100%;
+  min-height: 72px;
   padding: 14px;
   text-decoration: none;
   color: inherit;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: inherit;
 }
-
-/* O icone se alinha ao centro do bloco de texto, entao o bloco nao pode ter
-   margem sobrando de um lado so — o espacamento interno vem do gap. */
+a.card-body {
+  cursor: pointer;
+}
 .card-icon {
   flex: 0 0 34px;
   width: 34px;
   height: 34px;
   object-fit: contain;
 }
+.letter-icon {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+}
 .card-text {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
+.link-title {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 1.02rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link-desc {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.3;
+  user-select: none;
+}
 
-/* O indicador e empurrado para a direita do card; quando o servico nao tem
-   monitor no Uptime Kuma o elemento nem existe e o card fica como antes. */
+/* Botoes de mover aparecem no canto, so no modo edicao */
+.card-tools {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.card:hover .card-tools,
+.card:focus-within .card-tools {
+  opacity: 1;
+}
+@media (hover: none) {
+  .card-tools {
+    opacity: 1;
+  }
+}
+
+.card-placeholder {
+  min-height: 72px;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+.empty-hint {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  min-height: 60px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+/* Status do Uptime Kuma */
 .card-status {
   margin-left: auto;
   display: flex;
@@ -69,7 +277,6 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  flex: 0 0 9px;
 }
 .status-dot.no-ar {
   background: #22c55e;
@@ -84,40 +291,21 @@
   background: #64748b;
 }
 .status-uptime {
-  color: #9aa4b2;
+  color: var(--text-muted);
   font-size: 0.72rem;
   line-height: 1;
 }
 
-.card-link .link-title {
-  transition: none;
-}
-.card-link:hover .link-title {
-  color: inherit;
-}
-.card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.75);
-}
-.no-select {
-  user-select: none;
-}
-.link-title {
-  color: #60a5fa !important;
-  font-weight: 600;
-  text-decoration: none;
-  display: block;
-  font-size: 1.02rem;
-}
-.link-title:hover,
-.card-link:hover .link-title,
-.link-title:active,
-.link-title:focus {
-  color: #60a5fa !important;
-}
-.link-desc {
-  margin: 0;
-  color: #9aa4b2;
-  font-size: 0.9rem;
-  line-height: 1.3;
+/* ---- Confirmacao rapida ---- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 10px 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  z-index: 20;
 }

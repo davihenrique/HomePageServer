@@ -1,26 +1,232 @@
+/* Tokens do tema: um lugar so para cores, usados pela pagina e pelos dialogos. */
+:root {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --surface: #0f1724;
+  --surface-2: #141e30;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text: #e6eef8;
+  --text-muted: #9aa4b2;
+  --accent: #60a5fa;
+  --accent-soft: rgba(96, 165, 250, 0.14);
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --danger: #ef4444;
+  --danger-text: #fca5a5;
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-border: rgba(245, 158, 11, 0.4);
+  --focus: #93c5fd;
+  --radius: 10px;
+}
+
 body {
   margin: 0;
-  font-family: 'Adwaita Sans', Arial, sans-serif;
-  background: #0b1020;
-  color: #e6eef8;
+  font-family: 'Adwaita Sans', system-ui, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
   padding: 28px;
 }
+@media (max-width: 600px) {
+  body {
+    padding: 16px;
+  }
+}
 main {
-  max-width: 900px;
+  max-width: 960px;
   margin: 0 auto;
 }
-header {
-  margin-bottom: 18px;
-}
 h1 {
-  margin: 0 0 6px 0;
+  margin: 0;
   font-size: 1.6rem;
 }
 
-footer {
-  margin-top: 18px;
-  color: #9aa4b2;
-  font-size: 0.85rem;
-  text-align: center;
+/* Foco sempre visivel para quem navega pelo teclado */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Botoes ---- */
+.btn {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 7px 14px;
+  min-height: 36px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+.btn.ghost {
+  background: transparent;
+}
+.btn.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+.btn.danger-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--danger-text);
+}
+.btn.danger-ghost:hover {
+  border-color: var(--danger) !important;
+}
+.btn.small {
+  font-size: 0.82rem;
+  padding: 4px 10px;
+  min-height: 30px;
+}
+
+.icon-btn {
+  font: inherit;
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.icon-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--border);
+}
+.icon-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.icon-btn.danger:hover:not(:disabled) {
+  color: var(--danger-text);
+  border-color: var(--danger);
+}
+.icon-btn.tiny {
+  width: 26px;
+  height: 26px;
+  font-size: 0.8rem;
+}
+
+/* ---- Campos ---- */
+input[type='text'],
+input[type='url'],
+select {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-height: 38px;
+  box-sizing: border-box;
+  width: 100%;
+}
+input[type='text']:focus,
+input[type='url']:focus,
+select:focus {
+  border-color: var(--accent);
+}
+
+/* ---- Dialogos (<dialog> nativo) ---- */
+.dialog {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  max-height: calc(100vh - 48px);
+  box-sizing: border-box;
+}
+.dialog::backdrop {
+  background: rgba(3, 7, 18, 0.7);
+}
+.dialog h2 {
+  margin: 0 0 16px 0;
+  font-size: 1.15rem;
+}
+.dialog.confirm {
+  width: min(420px, calc(100vw - 32px));
+}
+.dialog.confirm p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ---- Arrastar (CDK): a previa e anexada ao body, por isso o estilo e global ---- */
+.cdk-drag-preview {
+  box-sizing: border-box;
+  border-radius: var(--radius);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  opacity: 0.95;
+  cursor: grabbing;
+}
+.cdk-drag-preview .card-tools {
+  display: none;
+}
+.cdk-drag-animating,
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cdk-drag-animating,
+  .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+    transition: none;
+  }
+}

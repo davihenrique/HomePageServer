@@ -2,11 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { fromEvent, merge, Observable, of, timer } from 'rxjs';
 import { catchError, filter, map, switchMap } from 'rxjs/operators';
-import { MonitorStatus } from '../interfaces/link.interfaces';
+import { MonitorStatus } from '../model/services-doc';
 
 // O nginx encaminha /api/uptime/ para a status page do Uptime Kuma; sem esse
 // proxy a chamada seria cross-origin e o navegador a bloquearia.
 const HEARTBEAT_URL = '/api/uptime/heartbeat/home';
+// Configuracao da status page: traz a lista de monitores (id e nome) para o editor.
+const PAGE_URL = '/api/uptime/home';
 const REFRESH_MS = 30000;
 
 @Injectable({ providedIn: 'root' })
@@ -58,5 +60,19 @@ export class StatusService {
       };
     }
     return porMonitor;
+  }
+
+  // Monitores da status page "home", para escolher no editor. null se o Kuma estiver fora:
+  // o editor troca a lista por um campo de texto.
+  monitors(): Observable<{ id: string; name: string }[] | null> {
+    return this.http.get<any>(`${PAGE_URL}?t=${Date.now()}`, { headers: { 'Cache-Control': 'no-store' } }).pipe(
+      map((body) =>
+        (body?.publicGroupList || [])
+          .flatMap((group: any) => group.monitorList || [])
+          .map((m: any) => ({ id: String(m.id), name: String(m.name) }))
+          .sort((a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name))
+      ),
+      catchError(() => of(null))
+    );
   }
 }

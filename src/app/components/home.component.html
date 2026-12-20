@@ -1,88 +1,236 @@
-<main>
-  <header class="header-flex">
-    <div class="header-left">
-      <img
-        src="/img/server-logo-dark.png"
-        alt="Server Logo"
-        style="height: 48px; margin-right: 18px"
-      />
-      <div class="header-title">
-        <h1>Podmans</h1>
-      </div>
+<main [class.editing]="editing()">
+  <header class="topbar">
+    <div class="brand">
+      <img src="/img/server-logo-dark.png" alt="" class="logo" />
+      <h1>{{ view()?.title || 'HomePage' }}</h1>
+    </div>
+
+    <div class="toolbar" role="toolbar" aria-label="Edição da página">
+      @if (!editing()) {
+        @if (view()) {
+          <button type="button" class="btn ghost" (click)="startEditing()">
+            <span aria-hidden="true">✎</span> Editar
+          </button>
+        }
+      } @else {
+        <span class="mode-label">Modo edição</span>
+        <button type="button" class="btn ghost" (click)="addSection()">+ Seção</button>
+        @if (hasUserFile()) {
+          <button type="button" class="btn ghost" (click)="restoreDefault()">Restaurar padrão</button>
+        }
+        <button type="button" class="btn" (click)="discard()">Descartar</button>
+        <button type="button" class="btn primary" (click)="save()" [disabled]="!dirty() || saving()">
+          {{ saving() ? 'Salvando…' : 'Salvar' }}
+        </button>
+      }
     </div>
   </header>
 
-  <ng-container *ngIf="groups$ | async as groups; else loadingOrError">
-    <section id="links-section">
-      <ul id="links-list" class="grid">
-        <ng-container
-          *ngTemplateOutlet="cards; context: { $implicit: groups.podmans }"
-        ></ng-container>
+  @if (warning() === 'base-changed' && !editing()) {
+    <div class="banner warn" role="status">
+      <span>A lista padrão mudou desde a sua edição: serviços novos do padrão não aparecem na sua lista.</span>
+      <button type="button" class="btn small" (click)="restoreDefault()">Restaurar padrão</button>
+    </div>
+  }
+  @if (warning() === 'user-invalid') {
+    <div class="banner warn" role="status">
+      <span>Sua lista editada está com problema e foi ignorada: a página está usando a lista padrão.</span>
+      <button type="button" class="btn small" (click)="restoreDefault()">Restaurar padrão</button>
+    </div>
+  }
+  @if (saveErrors().length) {
+    <div class="banner error" role="alert">
+      <ul>
+        @for (error of saveErrors(); track $index) {
+          <li>{{ error }}</li>
+        }
       </ul>
-    </section>
+    </div>
+  }
+  @if (loadError()) {
+    <div class="banner error" role="alert">{{ loadError() }}</div>
+  }
 
-    <section id="vms-section" *ngIf="groups.vms.length">
-      <h2 class="section-title">VMs</h2>
-      <ul class="grid">
-        <ng-container
-          *ngTemplateOutlet="cards; context: { $implicit: groups.vms }"
-        ></ng-container>
-      </ul>
-    </section>
+  @if (view(); as doc) {
+    @if (!editing()) {
+      <!-- Leitura: o card e um link, como sempre foi -->
+      @for (section of doc.sections; track section.id) {
+        @if (section.items.length) {
+          <section class="section" [attr.aria-labelledby]="'h-' + section.id">
+            <h2 class="section-title" [id]="'h-' + section.id">{{ section.title }}</h2>
+            <ul class="grid">
+              @for (item of section.items; track item.id) {
+                <li class="card">
+                  <a [href]="link(item)" target="_blank" rel="noopener noreferrer" class="card-body">
+                    <ng-container *ngTemplateOutlet="cardContent; context: { $implicit: item }" />
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      }
+    } @else {
+      <!-- Edicao: secoes e cards arrastaveis; clicar no card abre o editor -->
+      <div
+        class="sections"
+        cdkDropList
+        [cdkDropListData]="doc.sections"
+        (cdkDropListDropped)="dropSection($event)"
+      >
+        @for (section of doc.sections; track section.id; let si = $index, firstS = $first, lastS = $last) {
+          <section class="section edit" cdkDrag [cdkDragData]="section" [attr.aria-label]="'Seção ' + section.title">
+            <div class="section-placeholder" *cdkDragPlaceholder></div>
+            <div class="section-head">
+              <button
+                type="button"
+                class="icon-btn handle"
+                cdkDragHandle
+                [attr.aria-label]="'Arrastar a seção ' + section.title"
+                title="Arrastar seção"
+              >
+                <span aria-hidden="true">⠿</span>
+              </button>
+              <label class="sr-only" [for]="'section-title-' + section.id">Título da seção</label>
+              <input
+                class="section-title-input"
+                [id]="'section-title-' + section.id"
+                type="text"
+                autocomplete="off"
+                [value]="section.title"
+                (input)="renameSection(si, $event)"
+                placeholder="Título da seção"
+              />
+              <div class="section-actions">
+                <button
+                  type="button"
+                  class="icon-btn"
+                  (click)="moveSection(si, -1)"
+                  [disabled]="firstS"
+                  [attr.aria-label]="'Subir a seção ' + section.title"
+                  title="Subir seção"
+                >
+                  <span aria-hidden="true">↑</span>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  (click)="moveSection(si, 1)"
+                  [disabled]="lastS"
+                  [attr.aria-label]="'Descer a seção ' + section.title"
+                  title="Descer seção"
+                >
+                  <span aria-hidden="true">↓</span>
+                </button>
+                <button type="button" class="btn small ghost" (click)="openEditor(section, null)">
+                  + Card
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn danger"
+                  (click)="removeSection(si)"
+                  [disabled]="section.items.length > 0"
+                  [attr.aria-label]="'Apagar a seção ' + section.title"
+                  [title]="section.items.length ? 'Só dá para apagar uma seção vazia' : 'Apagar seção'"
+                >
+                  <span aria-hidden="true">✕</span>
+                </button>
+              </div>
+            </div>
 
-    <section id="administracao-section" *ngIf="groups.administracao.length">
-      <h2 class="section-title">Administração</h2>
-      <ul class="grid">
-        <ng-container
-          *ngTemplateOutlet="cards; context: { $implicit: groups.administracao }"
-        ></ng-container>
-      </ul>
-    </section>
+            <ul
+              class="grid drop-zone"
+              cdkDropList
+              cdkDropListOrientation="mixed"
+              [id]="listId(section)"
+              [cdkDropListData]="listId(section)"
+              [cdkDropListConnectedTo]="listIds()"
+              (cdkDropListDropped)="dropItem($event)"
+            >
+              @for (item of section.items; track item.id; let ii = $index, firstI = $first, lastI = $last) {
+                <li class="card" cdkDrag [cdkDragData]="item">
+                  <div class="card-placeholder" *cdkDragPlaceholder></div>
+                  <button
+                    type="button"
+                    class="card-body"
+                    (click)="openEditor(section, item)"
+                    [attr.aria-label]="'Editar ' + item.title"
+                  >
+                    <ng-container *ngTemplateOutlet="cardContent; context: { $implicit: item }" />
+                  </button>
+                  <div class="card-tools">
+                    <button
+                      type="button"
+                      class="icon-btn tiny"
+                      (click)="moveItem(si, ii, -1)"
+                      [disabled]="firstI"
+                      [attr.aria-label]="'Mover ' + item.title + ' para trás'"
+                      title="Mover para trás"
+                    >
+                      <span aria-hidden="true">←</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-btn tiny"
+                      (click)="moveItem(si, ii, 1)"
+                      [disabled]="lastI"
+                      [attr.aria-label]="'Mover ' + item.title + ' para frente'"
+                      title="Mover para frente"
+                    >
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </li>
+              } @empty {
+                <li class="empty-hint">Arraste cards para cá ou use “+ Card”.</li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  } @else if (!loadError()) {
+    <p class="loading">Carregando…</p>
+  }
 
-    <section id="externos-section" *ngIf="groups.externos.length">
-      <h2 class="section-title">Links Externos</h2>
-      <ul class="grid">
-        <ng-container
-          *ngTemplateOutlet="cards; context: { $implicit: groups.externos }"
-        ></ng-container>
-      </ul>
-    </section>
-  </ng-container>
-
-  <ng-template #loadingOrError>
-    <ul class="grid">
-      <li class="loading">Carregando...</li>
-    </ul>
+  <ng-template #cardContent let-item>
+    @if (item.icon) {
+      <img
+        class="card-icon"
+        [src]="iconUrl(item.icon)"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        (error)="hideBrokenIcon($event)"
+      />
+    } @else {
+      <span class="card-icon letter-icon" aria-hidden="true">{{ item.title.charAt(0) }}</span>
+    }
+    <span class="card-text">
+      <span class="link-title">{{ item.title }}</span>
+      @if (item.description) {
+        <span class="link-desc">{{ item.description }}</span>
+      }
+    </span>
+    @if (monitorOf(item); as monitor) {
+      <span class="card-status" [title]="statusLabel(monitor)">
+        <span [class]="'status-dot ' + statusClass(monitor)"></span>
+        <span class="status-uptime" aria-hidden="true">{{ uptimeCurto(monitor) }}</span>
+        <span class="sr-only">{{ statusLabel(monitor) }}</span>
+      </span>
+    }
   </ng-template>
 
-  <!-- Todos os grupos usam o mesmo card, entao o markup vive em um lugar so. -->
-  <ng-template #cards let-services>
-    <li *ngFor="let service of services" class="card">
-      <a [href]="service.link" target="_blank" rel="noopener noreferrer" class="card-link">
-        <img
-          *ngIf="service.icon"
-          class="card-icon"
-          [src]="service.icon"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          (error)="hideBrokenIcon($event)"
-        />
-        <div class="card-text">
-          <span class="link-title">{{ service.title }}</span>
-          <p *ngIf="service.description" class="link-desc no-select">
-            {{ service.description }}
-          </p>
-        </div>
-        <span
-          *ngIf="service.monitor"
-          class="card-status"
-          [title]="statusLabel(service.monitor)"
-        >
-          <span class="status-dot" [ngClass]="statusClass(service.monitor)"></span>
-          <span class="status-uptime no-select">{{ uptimeCurto(service.monitor) }}</span>
-        </span>
-      </a>
-    </li>
-  </ng-template>
+  @if (toast()) {
+    <div class="toast" role="status">{{ toast() }}</div>
+  }
+
+  <app-card-editor
+    [sections]="sectionOptions()"
+    [icons]="icons()"
+    [monitors]="monitors()"
+    (applied)="applyEditor($event)"
+    (removed)="removeEditedItem()"
+  />
+  <app-confirm-dialog />
 </main>

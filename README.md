@@ -6,6 +6,10 @@ Esse projeto é uma página inicial com o objetivo de anexar links, sendo o pont
 ![Imagem do projeto](docs/homepage.png)
 
 # Como executar localmente
+
+Use Node 24. Os testes rodam com `npx ng test --watch=false`. No `ng serve` o Salvar nao
+funciona: quem grava e o nginx do servidor.
+
 1. Instalar o Angular CLI globalmente, caso ainda não tenha:
    ```bash
    npm install -g @angular/cli
@@ -44,34 +48,51 @@ A pagina e acessada por `https://srv01.tail5569e.ts.net` (`tailscale serve` na p
 
 ## Estrutura do services.json
 
-O arquivo tem tres grupos, um por secao da pagina, nesta ordem:
-
 ```json
 {
-  "servidor": [
-    { "id": "3", "title": "Gitea", "port": "3000", "icon": "gitea" }
-  ],
-  "administracao": [
-    { "id": "2", "title": "Cockpit", "port": "9090", "https": true,
-      "icon": "cockpit" }
-  ],
-  "externos": [
-    { "id": "e1", "title": "Tailscale",
-      "url": "https://console.tailscale.com/admin/machines", "icon": "tailscale" }
+  "version": 2,
+  "title": "srv01",
+  "sections": [
+    {
+      "id": "podmans",
+      "title": "Podmans",
+      "items": [
+        { "id": "nextcloud", "title": "Nextcloud", "url": "https://srv01.tail5569e.ts.net:20210",
+          "icon": "nextcloud", "monitor": "25" },
+        { "id": "cockpit", "title": "Cockpit", "port": "9090", "https": true, "icon": "cockpit" }
+      ]
+    }
   ]
 }
 ```
 
-Em `servidor` e `administracao` voce informa so a `port` (e `https: true` quando
-o servico usa TLS): o host vem de onde a propria pagina esta aberta, entao os
-links continuam validos pelo IP da Tailscale, pelo hostname local ou por
-`localhost`.
+- `title` aparece no topo da pagina, ao lado do logo.
+- `sections` define as secoes, na ordem da pagina. Secao vazia so aparece no modo edicao.
+- Cada card tem `url` (link completo) ou `port` (+ `https`), e nesse caso o host vem de onde
+  a pagina foi aberta. Os demais campos sao opcionais: `description`, `icon` e `monitor`.
+- Os `id` precisam ser unicos no arquivo.
+- O formato antigo (grupos fixos `podmans`, `vms`, `administracao` e `externos`) ainda e
+  aceito: ele e convertido ao carregar.
 
-Em `externos` voce informa a `url` completa, porque o destino nao esta no
-servidor.
+## Editar pela pagina
 
-Uma secao vazia nao aparece na pagina. Os titulos ficam no template
-(`home.component.html`), entao criar uma quarta secao exige mexer no codigo.
+O botao **Editar**, no topo, liga o modo edicao:
+
+- **Cards:**
+  - arrastar dentro da secao e entre secoes, ou usar as setas de cada card;
+  - clicar no card abre o editor: titulo, descricao, icone (grade com os `.svg` de
+    `imgs/`), URL ou porta, monitor do Kuma e secao;
+  - **+ Card** adiciona um card na secao.
+- **Secoes:**
+  - **+ Secao** cria uma secao;
+  - o titulo se edita no lugar;
+  - a alca ⠿ ou as setas reordenam;
+  - so uma secao vazia pode ser apagada.
+
+**Salvar** grava o `services-user.json`, pelo WebDAV do nginx, em
+`/opt/homepage/user/` no servidor. A partir dai a pagina usa esse arquivo no lugar do
+`services.json` padrao. **Restaurar padrao** apaga o arquivo. Se o padrao mudar depois do
+seu ultimo Salvar, a pagina avisa. O aviso some no proximo Salvar ou ao restaurar.
 
 ## Status dos servicos (Uptime Kuma)
 
@@ -102,9 +123,11 @@ Para descobrir o id de um monitor, abra a status page e leia a resposta de
 
 ## Gerenciar os links e os icones
 
-A lista de servicos e os icones ficam no ServicesContainers, em
+A lista padrao de servicos e os icones ficam no ServicesContainers, em
 `homepage/services.json` e `homepage/imgs/`. Edite la e de push: o container monta a
-pasta e a mudanca vale no proximo carregamento da pagina, sem rebuild do Angular.
+pasta e a mudanca vale no proximo carregamento da pagina, sem rebuild do Angular. Se
+existir uma lista editada pela pagina (`services-user.json`), ela continua valendo ate
+voce restaurar o padrao.
 
 O campo `icon` de cada link e o nome de um arquivo em `homepage/imgs/`, sem a
 extensao. Os SVGs vieram de [dashboard-icons](https://github.com/homarr-labs/dashboard-icons)
