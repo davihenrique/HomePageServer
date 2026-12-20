@@ -48,6 +48,19 @@
           </div>
           <a
             class="btn ghost"
+            [href]="tailscaleUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            (click)="closeMenu(false)"
+          >
+            <!-- Rede: painel do Tailscale -->
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM5 16v-3h14v3M12 13V8" />
+            </svg>
+            Tailscale
+          </a>
+          <a
+            class="btn ghost"
             [href]="kumaUrl"
             target="_blank"
             rel="noopener noreferrer"

@@ -80,13 +80,15 @@ describe('HomeComponent', () => {
     const acoes = el.querySelector('#menu-acoes') as HTMLElement;
     const botoes = Array.from(acoes.querySelectorAll(':scope > .btn')) as HTMLElement[];
     expect(botoes.map((b) => text(b))).toEqual([
+      'Tailscale',
       'Uptime Kuma',
       'Cockpit',
       'Rodar Script',
       'Editar',
     ]);
-    expect(botoes[0].getAttribute('href')).toBe(`https://${host}:20910`);
-    expect(botoes[1].getAttribute('href')).toBe(`https://${host}:20930`);
+    expect(botoes[0].getAttribute('href')).toBe('https://console.tailscale.com/admin/machines');
+    expect(botoes[1].getAttribute('href')).toBe(`https://${host}:20910`);
+    expect(botoes[2].getAttribute('href')).toBe(`https://${host}:20930`);
 
     const toggle = el.querySelector('.menu-toggle') as HTMLButtonElement;
     expect(toggle.getAttribute('aria-expanded')).toBe('false');

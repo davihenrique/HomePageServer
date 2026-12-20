@@ -103,6 +103,7 @@ export class HomeComponent {
   // README do ServicesContainers)
   protected readonly cockpitUrl = `https://${this.host}:20930`;
   protected readonly kumaUrl = `https://${this.host}:20910`;
+  protected readonly tailscaleUrl = 'https://console.tailscale.com/admin/machines';
   // Aba lateral com os botoes do topo, so usada em telas pequenas (ver home.component.css)
   protected readonly menuOpen = signal(false);
   // Card aberto no editor: secao de origem e id (null = card novo)
