@@ -72,6 +72,42 @@ describe('HomeComponent', () => {
     ]);
   });
 
+  it('mostra os atalhos do topo na ordem e abre/fecha o menu lateral', async () => {
+    const fixture = await render();
+    const el = fixture.nativeElement as HTMLElement;
+    const host = window.location.hostname;
+
+    const acoes = el.querySelector('#menu-acoes') as HTMLElement;
+    const botoes = Array.from(acoes.querySelectorAll(':scope > .btn')) as HTMLElement[];
+    expect(botoes.map((b) => text(b))).toEqual([
+      'Uptime Kuma',
+      'Cockpit',
+      '▶ Rodar Script',
+      '✎ Editar',
+    ]);
+    expect(botoes[0].getAttribute('href')).toBe(`https://${host}:20910`);
+    expect(botoes[1].getAttribute('href')).toBe(`https://${host}:20930`);
+
+    const toggle = el.querySelector('.menu-toggle') as HTMLButtonElement;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    await fixture.whenStable();
+    expect(acoes.classList).toContain('open');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+
+    // Esc fecha; clicar fora (no fundo) tambem
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(acoes.classList).not.toContain('open');
+
+    toggle.click();
+    await fixture.whenStable();
+    (el.querySelector('.menu-backdrop') as HTMLElement).click();
+    await fixture.whenStable();
+    expect(acoes.classList).not.toContain('open');
+    expect(el.querySelector('.menu-backdrop')).toBeNull();
+  });
+
   it('no modo edicao: move um card, salva com PUT e sai do modo edicao', async () => {
     const fixture = await render();
     const el = fixture.nativeElement as HTMLElement;

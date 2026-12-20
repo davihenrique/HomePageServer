@@ -1,4 +1,12 @@
-import { Component, computed, HostListener, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  HostListener,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -53,6 +61,8 @@ export class HomeComponent {
   private readonly statsService = inject(StatsService);
   private readonly editor = viewChild.required(CardEditorComponent);
   private readonly confirmDialog = viewChild.required(ConfirmDialogComponent);
+  private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
+  private readonly menuClose = viewChild<ElementRef<HTMLButtonElement>>('menuClose');
 
   // O documento em uso (do usuario ou o padrao) e, no modo edicao, a copia sendo editada
   protected readonly doc = signal<ServicesDoc | null>(null);
@@ -89,6 +99,12 @@ export class HomeComponent {
   );
 
   private readonly host = window.location.hostname;
+  // Atalhos do topo: mesmo host da pagina, porta de cada servico (tailscale serve, ver o
+  // README do ServicesContainers)
+  protected readonly cockpitUrl = `https://${this.host}:20930`;
+  protected readonly kumaUrl = `https://${this.host}:20910`;
+  // Aba lateral com os botoes do topo, so usada em telas pequenas (ver home.component.css)
+  protected readonly menuOpen = signal(false);
   // Card aberto no editor: secao de origem e id (null = card novo)
   private editTarget: { sectionId: string; itemId: string | null } | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -343,6 +359,26 @@ export class HomeComponent {
       if (s) s.items = s.items.filter((i) => i.id !== target.itemId);
     });
     this.editTarget = null;
+  }
+
+  // ---- Menu de telas pequenas ----------------------------------------------------------
+
+  protected openMenu(): void {
+    this.menuOpen.set(true);
+    // Foco no Fechar: quem usa teclado ou leitor de tela entra direto na aba
+    setTimeout(() => this.menuClose()?.nativeElement.focus());
+  }
+
+  // devolverFoco = false quando o clique abre outra coisa (dialogo, link, modo edicao)
+  protected closeMenu(devolverFoco = true): void {
+    if (!this.menuOpen()) return;
+    this.menuOpen.set(false);
+    if (devolverFoco) this.menuToggle()?.nativeElement.focus();
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    this.closeMenu();
   }
 
   // ---- Utilitarios ---------------------------------------------------------------------

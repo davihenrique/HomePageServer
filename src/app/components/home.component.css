@@ -23,6 +23,100 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+/* Botoes do topo: em linha nas telas largas, numa aba a direita nas pequenas */
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+a.btn {
+  text-decoration: none;
+}
+.btn-icon,
+.menu-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.menu-toggle svg {
+  width: 22px;
+  height: 22px;
+}
+.menu-toggle,
+.menu-head,
+.menu-backdrop {
+  display: none;
+}
+@media (max-width: 720px) {
+  .menu-toggle {
+    display: inline-grid;
+    width: 40px;
+    height: 40px;
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    background: rgba(2, 6, 23, 0.6);
+  }
+  .actions {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    width: min(280px, 82vw);
+    box-sizing: border-box;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    padding: 16px;
+    background: var(--surface);
+    border-left: 1px solid var(--border-strong);
+    box-shadow: -12px 0 30px rgba(0, 0, 0, 0.5);
+    overflow-y: auto;
+    /* Fechada: fora da tela e fora do foco (visibility), depois da animacao */
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0s linear 0.2s;
+  }
+  .actions.open {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.2s ease;
+  }
+  .menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .menu-title {
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.8rem;
+  }
+  .actions .btn {
+    justify-content: flex-start;
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .actions,
+  .actions.open {
+    transition: none;
+  }
+}
 .mode-label {
   font-size: 0.8rem;
   font-weight: 600;
