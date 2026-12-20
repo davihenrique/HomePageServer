@@ -21,7 +21,6 @@ interface Detail {
 }
 
 const VOLUME_KEY = 'homepage.music.volume';
-const COLLAPSED_KEY = 'homepage.music.collapsed';
 const SEARCH_DELAY_MS = 300;
 
 // Player de musica do Navidrome: barra fixa no rodape e uma biblioteca (dialogo) com
@@ -41,10 +40,13 @@ export class MusicPlayerComponent implements OnDestroy {
   private readonly searchRef = viewChild<ElementRef<HTMLInputElement>>('search');
   private readonly closeRef = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
   private readonly fabRef = viewChild<ElementRef<HTMLButtonElement>>('fab');
+  private readonly lightboxRef = viewChild<ElementRef<HTMLDialogElement>>('lightbox');
 
   protected readonly available = signal(false);
-  // Player fechado (so o botao flutuante): lembrado entre visitas
-  protected readonly collapsed = signal(localStorage.getItem(COLLAPSED_KEY) === '1');
+  // Capa ampliada aberta (null = fechada)
+  protected readonly bigCover = signal<{ src: string; alt: string } | null>(null);
+  // Player fechado (so o botao flutuante "Musica"): a pagina sempre abre assim
+  protected readonly collapsed = signal(true);
 
   // Fila e reproducao
   protected readonly queue = signal<Song[]>([]);
@@ -91,19 +93,30 @@ export class MusicPlayerComponent implements OnDestroy {
   // ---- Abrir e fechar o player (a musica nao para: o <audio> fica fora da barra) -------
 
   protected collapse(): void {
-    this.setCollapsed(true);
+    this.collapsed.set(true);
     // O foco vai para o botao que reabre: quem usa teclado nao se perde
     setTimeout(() => this.fabRef()?.nativeElement.focus());
   }
 
   protected expand(): void {
-    this.setCollapsed(false);
+    this.collapsed.set(false);
     setTimeout(() => this.closeRef()?.nativeElement.focus());
   }
 
-  private setCollapsed(value: boolean): void {
-    this.collapsed.set(value);
-    localStorage.setItem(COLLAPSED_KEY, value ? '1' : '0');
+  // ---- Capa ampliada --------------------------------------------------------------------
+
+  protected openCover(coverArt: string | undefined, alt: string): void {
+    const src = this.music.coverUrl(coverArt, 800);
+    const dialog = this.lightboxRef()?.nativeElement;
+    if (!src || !dialog) return;
+    this.bigCover.set({ src, alt });
+    dialog.showModal();
+  }
+
+  // O clique no fundo chega ao proprio <dialog>; na imagem, nao fecha
+  protected onLightboxClick(event: MouseEvent): void {
+    const dialog = this.lightboxRef()?.nativeElement;
+    if (dialog && event.target === dialog) dialog.close();
   }
 
   // ---- Biblioteca ----------------------------------------------------------------------

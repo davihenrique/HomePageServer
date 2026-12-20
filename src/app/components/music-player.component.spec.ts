@@ -41,29 +41,26 @@ describe('MusicPlayerComponent', () => {
     expect(el.querySelector('.player')).toBeNull();
   });
 
-  it('fecha no X e reabre pelo botao Musica sem trocar o <audio> (a musica nao para)', async () => {
-    localStorage.removeItem('homepage.music.collapsed');
+  it('inicia fechado; abre pelo botao Musica e fecha no X sem trocar o <audio>', async () => {
     const el = await render(true);
     const audio = el.querySelector('audio');
     const player = el.querySelector('.player') as HTMLElement;
     const fab = el.querySelector('.fab') as HTMLButtonElement;
-    expect(player.classList).not.toContain('closed');
-    expect(fab.classList).not.toContain('shown');
-
-    (el.querySelector('.player .close') as HTMLButtonElement).click();
-    TestBed.tick();
     expect(player.classList).toContain('closed');
     expect(fab.classList).toContain('shown');
     expect(fab.getAttribute('aria-expanded')).toBe('false');
-    expect(el.querySelector('audio')).toBe(audio);
-    expect(localStorage.getItem('homepage.music.collapsed')).toBe('1');
 
     fab.click();
     TestBed.tick();
     expect(player.classList).not.toContain('closed');
     expect(fab.classList).not.toContain('shown');
     expect(el.querySelector('audio')).toBe(audio);
-    localStorage.removeItem('homepage.music.collapsed');
+
+    (el.querySelector('.player .close') as HTMLButtonElement).click();
+    TestBed.tick();
+    expect(player.classList).toContain('closed');
+    expect(fab.classList).toContain('shown');
+    expect(el.querySelector('audio')).toBe(audio);
   });
 
   it('mostra a barra vazia e abre a biblioteca com as playlists', async () => {
@@ -81,5 +78,37 @@ describe('MusicPlayerComponent', () => {
     TestBed.tick();
     expect(dialog.querySelector('.tile .title')?.textContent).toContain('Rock');
     expect(dialog.querySelector('.tile .artist')?.textContent).toContain('3 faixas');
+  });
+
+  it('amplia a capa e fecha com clique fora da imagem, nao na imagem', async () => {
+    const el = await render(true);
+    (el.querySelector('.lib-btn') as HTMLButtonElement).click();
+    http.expectOne('/api/music/getPlaylists').flush({
+      'subsonic-response': {
+        status: 'ok',
+        playlists: { playlist: [{ id: 'p1', name: 'Rock', songCount: 1, coverArt: 'pl-p1' }] },
+      },
+    });
+    await settle();
+    TestBed.tick();
+    (el.querySelector('.tile') as HTMLButtonElement).click();
+    http.expectOne((r) => r.url === '/api/music/getPlaylist').flush({
+      'subsonic-response': { status: 'ok', playlist: { entry: [{ id: 's1', title: 'Uma' }] } },
+    });
+    await settle();
+    TestBed.tick();
+
+    (el.querySelector('.detail-head .cover-btn') as HTMLButtonElement).click();
+    TestBed.tick();
+    const lightbox = el.querySelector('dialog.lightbox') as HTMLDialogElement;
+    const img = lightbox.querySelector('img') as HTMLImageElement;
+    expect(lightbox.open).toBe(true);
+    expect(img.getAttribute('src')).toBe('/api/music/getCoverArt?id=pl-p1&size=800');
+    expect(img.alt).toBe('Capa de Rock');
+
+    img.click();
+    expect(lightbox.open).toBe(true);
+    lightbox.click(); // clique no fundo chega ao proprio <dialog>
+    expect(lightbox.open).toBe(false);
   });
 });

@@ -46,7 +46,15 @@
     <div class="now">
       @if (current(); as song) {
         @if (cover(song.coverArt); as src) {
-          <img class="cover" [src]="src" alt="" />
+          <button
+            type="button"
+            class="cover-btn"
+            (click)="openCover(song.coverArt, song.album || song.title)"
+            [attr.aria-label]="'Ampliar a capa de ' + (song.album || song.title)"
+            title="Ampliar capa"
+          >
+            <img class="cover" [src]="src" alt="" />
+          </button>
         } @else {
           <span class="cover cover-empty" aria-hidden="true">♪</span>
         }
@@ -82,9 +90,9 @@
         [class.busy]="loading()"
       >
         @if (playing()) {
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h3v16H7zM14 4h3v16h-3z" class="fill" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h3v16H7zM14 4h3v16h-3z" /></svg>
         } @else {
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" class="fill" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
         }
       </button>
       <button type="button" class="ctrl" (click)="next()" [disabled]="!hasNext()" aria-label="Próxima" title="Próxima">
@@ -165,7 +173,15 @@
             <span aria-hidden="true">←</span>
           </button>
           @if (cover(d.coverArt, 160); as src) {
-            <img class="cover big" [src]="src" alt="" />
+            <button
+              type="button"
+              class="cover-btn"
+              (click)="openCover(d.coverArt, d.title)"
+              [attr.aria-label]="'Ampliar a capa de ' + d.title"
+              title="Ampliar capa"
+            >
+              <img class="cover big" [src]="src" alt="" />
+            </button>
           }
           <div class="meta">
             <span class="title">{{ d.title }}</span>
@@ -281,6 +297,13 @@
         }
       }
     </div>
+  </dialog>
+
+  <!-- Capa ampliada: clique fora da imagem (no fundo) ou Esc fecha -->
+  <dialog #lightbox class="lightbox" (click)="onLightboxClick($event)" aria-label="Capa ampliada">
+    @if (bigCover(); as c) {
+      <img [src]="c.src" [alt]="'Capa de ' + c.alt" />
+    }
   </dialog>
 
   <ng-template #playlistTile let-p>

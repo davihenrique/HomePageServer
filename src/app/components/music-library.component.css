@@ -167,3 +167,28 @@
   width: 24px;
   text-align: right;
 }
+
+/* ---- Capa ampliada ---- */
+.lightbox {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  cursor: zoom-out;
+}
+.lightbox::backdrop {
+  background: rgba(3, 7, 18, 0.85);
+  backdrop-filter: blur(4px);
+}
+.lightbox img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(90vw, 800px);
+  max-height: 85vh;
+  border-radius: 12px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+  cursor: default;
+}

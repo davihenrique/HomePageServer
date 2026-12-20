@@ -130,10 +130,6 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-svg .fill {
-  fill: currentColor;
-  stroke: none;
-}
 
 /* Progresso: linha fina no topo da barra, engrossa ao passar o mouse */
 .progress {
@@ -200,6 +196,18 @@ svg .fill {
   object-fit: cover;
   background: var(--surface-2);
 }
+.cover-btn {
+  flex: 0 0 auto;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: zoom-in;
+}
+.cover-btn:hover .cover {
+  filter: brightness(1.12);
+}
 .cover-empty {
   display: grid;
   place-items: center;
@@ -260,16 +268,6 @@ svg .fill {
 .ctrl:disabled {
   opacity: 0.35;
   cursor: not-allowed;
-}
-.ctrl.play {
-  width: 52px;
-  height: 52px;
-  background: var(--text);
-  color: var(--bg);
-}
-.ctrl.play:hover {
-  background: #fff;
-  transform: scale(1.04);
 }
 .ctrl.busy {
   animation: pulso 1s ease-in-out infinite;
