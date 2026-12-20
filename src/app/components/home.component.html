@@ -1,8 +1,14 @@
 <main [class.editing]="editing()">
   <header class="topbar">
     <div class="brand">
-      <img src="/img/server-logo-dark.png" alt="" class="logo" />
-      <h1>{{ view()?.title || 'HomePage' }}</h1>
+      <!-- Tux animado; parado para quem pediu menos movimento ao sistema -->
+      <picture>
+        <source srcset="/img/tux-static.png" media="(prefers-reduced-motion: reduce)" />
+        <img src="/img/tux.gif" alt="" class="logo" width="64" height="64" />
+      </picture>
+      <h1 class="vhs" [attr.data-text]="view()?.title || 'HomePage'">
+        {{ view()?.title || 'HomePage' }}
+      </h1>
     </div>
 
     <div class="toolbar" role="toolbar" aria-label="Ações da página">

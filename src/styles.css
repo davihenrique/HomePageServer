@@ -230,3 +230,68 @@ select:focus {
     transition: none;
   }
 }
+
+/* ---- Efeito VHS (nome do servidor no topo) ----
+   Aberracao cromatica fixa (sombras vermelha e ciano), linhas de varredura e uma faixa
+   de "tracking" descendo; a cada ~5 s, um tranco rapido com fatias deslocadas.
+   O texto repetido nos pseudo-elementos vem de data-text e nao e lido duas vezes por
+   leitores de tela (content: ... / ''). Sem animacao com prefers-reduced-motion. */
+.vhs {
+  position: relative;
+  display: inline-block;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f1f5ff;
+  text-shadow:
+    -2px 0 rgba(255, 40, 100, 0.75),
+    2px 0 rgba(0, 220, 255, 0.75),
+    0 0 10px rgba(96, 165, 250, 0.45);
+  animation: vhs-tranco 5s steps(1) infinite;
+}
+.vhs::before,
+.vhs::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Fatia deslocada no momento do tranco */
+.vhs::before {
+  content: attr(data-text);
+  content: attr(data-text) / '';
+  color: #f1f5ff;
+  text-shadow: -3px 0 rgba(255, 40, 100, 0.9), 3px 0 rgba(0, 220, 255, 0.9);
+  clip-path: inset(100% 0 0 0);
+  animation: vhs-fatia 5s steps(1) infinite;
+}
+/* Linhas de varredura + faixa de tracking descendo */
+.vhs::after {
+  content: '';
+  background:
+    linear-gradient(transparent, rgba(255, 255, 255, 0.14), transparent) 0 -40% / 100% 35% no-repeat,
+    repeating-linear-gradient(rgba(5, 8, 20, 0.45) 0 1px, transparent 1px 3px);
+  animation: vhs-tracking 3.2s linear infinite;
+}
+@keyframes vhs-tranco {
+  0%, 90%, 100% { transform: none; opacity: 1; }
+  91% { transform: translate(-2px, 0) skewX(-6deg); opacity: 0.85; }
+  93% { transform: translate(2px, 1px) skewX(4deg); }
+  95% { transform: translate(-1px, 0); opacity: 0.92; }
+}
+@keyframes vhs-fatia {
+  0%, 90%, 97%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
+  91% { clip-path: inset(18% 0 58% 0); transform: translateX(-7px); }
+  93% { clip-path: inset(62% 0 12% 0); transform: translateX(6px); }
+  95% { clip-path: inset(40% 0 40% 0); transform: translateX(-4px); }
+}
+@keyframes vhs-tracking {
+  from { background-position: 0 -40%, 0 0; }
+  to { background-position: 0 140%, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vhs,
+  .vhs::before,
+  .vhs::after {
+    animation: none;
+  }
+}

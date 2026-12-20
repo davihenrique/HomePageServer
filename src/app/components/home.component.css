@@ -11,11 +11,16 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 4px;
   min-width: 0;
 }
+.brand picture {
+  display: contents;
+}
 .logo {
-  height: 48px;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
 }
 .toolbar {
   /* Mesmo quando quebra para a linha de baixo, a barra fica a direita */
