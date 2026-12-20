@@ -94,6 +94,19 @@ O botao **Editar**, no topo, liga o modo edicao:
 `services.json` padrao. **Restaurar padrao** apaga o arquivo. Se o padrao mudar depois do
 seu ultimo Salvar, a pagina avisa. O aviso some no proximo Salvar ou ao restaurar.
 
+## Widgets do topo
+
+Fora do modo edicao, o topo da pagina mostra dois widgets:
+
+- **Servicos:** quantos monitores da status page `home` estao no ar, o uptime medio de 24 h
+  e quem esta fora do ar ou pendente. Usa os mesmos dados do Kuma que os cards.
+- **srv01:** uso de CPU, RAM e discos, temperaturas, tempo ligado e carga. Vem de
+  `/data/stats.json`, que o nginx repassa ao `stats.py` do host (repo ServicesContainers,
+  `homepage/stats.py`), executado na hora de cada pedido. A pagina pede a cada 15 s.
+
+As barras ficam ambar a partir de 70% e vermelhas a partir de 85%. Se uma das fontes
+falhar, o widget dela some e o resto da pagina continua.
+
 ## Status dos servicos (Uptime Kuma)
 
 Um servico que tenha monitor no Uptime Kuma ganha um indicador no card — ponto

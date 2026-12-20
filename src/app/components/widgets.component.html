@@ -1,0 +1,61 @@
+<div class="widgets">
+  @if (health().total) {
+    <section class="widget" aria-labelledby="w-health">
+      <h2 id="w-health" class="widget-title">Serviços</h2>
+      <p class="headline">
+        <span
+          class="dot"
+          [class.ok]="!health().problems.length"
+          [class.bad]="health().problems.length"
+          aria-hidden="true"
+        ></span>
+        <strong>{{ health().up }}/{{ health().total }}</strong> no ar
+      </p>
+      <p class="muted">Uptime médio em 24 h: {{ percent(health().uptime24) }}</p>
+      @if (health().problems.length) {
+        <ul class="problems">
+          @for (p of health().problems; track p.name) {
+            <li [class.down]="p.status === 0">
+              <strong>{{ p.name }}</strong> {{ problemLabel(p.status) }}
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">Nenhum problema agora.</p>
+      }
+    </section>
+  }
+
+  @if (stats(); as s) {
+    <section class="widget" aria-labelledby="w-server">
+      <h2 id="w-server" class="widget-title">{{ s.hostname }}</h2>
+      <ul class="bars">
+        @for (b of bars(); track b.label) {
+          <li>
+            <div class="bar-head">
+              <span>{{ b.label }}</span>
+              <span class="muted">{{ b.detail }} · <strong>{{ b.percent }}%</strong></span>
+            </div>
+            <div
+              class="bar"
+              role="meter"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="b.percent"
+              [attr.aria-label]="b.label"
+            >
+              <div class="fill" [class]="'fill ' + b.level" [style.width.%]="b.percent"></div>
+            </div>
+          </li>
+        }
+      </ul>
+      <p class="facts muted">
+        @for (t of s.temperatures; track t.label) {
+          <span>{{ t.label }} {{ t.celsius.toFixed(0) }} °C</span>
+        }
+        <span>Ligado há {{ formatUptime(s.uptime) }}</span>
+        <span title="Carga média em 1, 5 e 15 minutos">Carga {{ load(s) }}</span>
+      </p>
+    </section>
+  }
+</div>

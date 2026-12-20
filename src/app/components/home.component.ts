@@ -24,6 +24,8 @@ import { LoadWarning, ServicesStore } from '../services/services-store';
 import { StatusService } from '../services/status.service';
 import { iconUrl, IconsService } from '../services/icons.service';
 import { CardEditorComponent, EditorResult } from './card-editor.component';
+import { WidgetsComponent } from './widgets.component';
+import { StatsService } from '../services/stats.service';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 
 @Component({
@@ -37,6 +39,7 @@ import { ConfirmDialogComponent } from './confirm-dialog.component';
     CdkDragPlaceholder,
     CardEditorComponent,
     ConfirmDialogComponent,
+    WidgetsComponent,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
@@ -45,6 +48,7 @@ export class HomeComponent {
   private readonly store = inject(ServicesStore);
   private readonly statusService = inject(StatusService);
   private readonly iconsService = inject(IconsService);
+  private readonly statsService = inject(StatsService);
   private readonly editor = viewChild.required(CardEditorComponent);
   private readonly confirmDialog = viewChild.required(ConfirmDialogComponent);
 
@@ -64,6 +68,9 @@ export class HomeComponent {
   protected readonly status = toSignal(this.statusService.watch(), {
     initialValue: {} as Record<string, MonitorStatus>,
   });
+  protected readonly stats = toSignal(this.statsService.watch(), { initialValue: null });
+  // Nomes dos monitores da status page, para o widget dizer quem caiu
+  protected readonly monitorNames = signal<Record<string, string>>({});
   protected readonly icons = signal<string[]>([]);
   protected readonly monitors = signal<{ id: string; name: string }[] | null>(null);
 
@@ -88,6 +95,9 @@ export class HomeComponent {
 
   constructor() {
     void this.load();
+    this.statusService.monitors().subscribe((list) =>
+      this.monitorNames.set(Object.fromEntries((list ?? []).map((m) => [m.id, m.name])))
+    );
   }
 
   private async load(): Promise<void> {
